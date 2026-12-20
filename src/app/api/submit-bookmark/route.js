@@ -57,8 +57,18 @@ export async function POST(req) {
       }
     )
 
-    const res = await response.json()
-    return NextResponse.json({ res })
+    if (!response.ok) {
+      if (response.status === 429) {
+        return NextResponse.json(
+          { error: 'Bookmark submissions are temporarily unavailable. Please try again later.' },
+          { status: 503 }
+        )
+      }
+
+      return NextResponse.json({ error: 'Could not save your bookmark. Please try again later.' }, { status: 502 })
+    }
+
+    return NextResponse.json({ success: true }, { status: 201 })
   } catch (error) {
     console.info(error)
     return NextResponse.json({ error: 'Error submitting bookmark.' }, { status: 500 })

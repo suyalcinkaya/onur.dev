@@ -42,10 +42,12 @@ export const SubmitBookmarkForm = memo(({ className, setFormOpen, bookmarks, cur
           },
           body: JSON.stringify({ ...values })
         })
-        const data = await response.json()
-
         if (!response.ok) {
-          throw new Error(data.error)
+          const data = await response.json().catch(() => null)
+          toast.error(
+            typeof data?.error === 'string' ? data.error : 'Could not submit your bookmark. Please try again.'
+          )
+          return
         }
 
         form.reset()
@@ -57,10 +59,9 @@ export const SubmitBookmarkForm = memo(({ className, setFormOpen, bookmarks, cur
             </span>
           )
         })
-      } catch (error) {
-        toast.error(error.message)
-      } finally {
         setFormOpen(false)
+      } catch {
+        toast.error('Could not submit your bookmark. Please try again.')
       }
     },
     [form, setFormOpen]
